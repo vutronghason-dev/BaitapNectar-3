@@ -1,48 +1,201 @@
 import { Ionicons } from '@expo/vector-icons';
-import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Colors } from '../../constants/Colors';
-
-const categories = [
-  { id: '1', name: 'Fresh Fruits\n& Vegetable', color: '#53B175', bg: 'rgba(83, 177, 117, 0.1)' },
-  { id: '2', name: 'Cooking Oil\n& Ghee', color: '#F8A44C', bg: 'rgba(248, 164, 76, 0.1)' },
-  { id: '3', name: 'Meat & Fish', color: '#F7A593', bg: 'rgba(247, 165, 147, 0.1)' },
-  { id: '4', name: 'Bakery & Snacks', color: '#D3B0E0', bg: 'rgba(211, 176, 224, 0.1)' },
-  // Thêm các danh mục khác...
-];
+import { useRouter } from 'expo-router';
+import React from 'react';
+import {
+  FlatList,
+  Image,
+  Platform,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export default function ExploreScreen() {
+  const router = useRouter();
+
+  // Dữ liệu danh mục sử dụng hình ảnh từ thư mục assets
+  const categories = [
+    { 
+        id: '1', 
+        name: 'Fresh Fruits & Vegetable', 
+        image: require('../../assets/fruit.png'), 
+        bgColor: '#E6F9F2', 
+        borderColor: '#53B175' 
+    },
+    { 
+        id: '2', 
+        name: 'Cooking Oil & Ghee', 
+        image: require('../../assets/oil.png'), 
+        bgColor: '#FFFAF0', 
+        borderColor: '#F8A44C' 
+    },
+    { 
+        id: '3', 
+        name: 'Meat & Fish', 
+        image: require('../../assets/fish.png'), 
+        bgColor: '#FFE6F1', 
+        borderColor: '#F7A593' 
+    },
+    { 
+        id: '4', 
+        name: 'Bakery & Snacks', 
+        image: require('../../assets/bread.png'), 
+        bgColor: '#F2EAFA', 
+        borderColor: '#D3B0E0' 
+    },
+    { 
+        id: '5', 
+        name: 'Dairy & Eggs', 
+        image: require('../../assets/egg.png'), 
+        bgColor: '#FFF9E6', 
+        borderColor: '#FDE598' 
+    },
+    { 
+        id: 'beverages', 
+        name: 'Beverages', 
+        image: require('../../assets/beverages.png'), 
+        bgColor: '#E6F1FA', 
+        borderColor: '#B7DFF5' 
+    },
+    { 
+        id: '7', 
+        name: 'Pulses', 
+        image: require('../../assets/pulses.png'), 
+        bgColor: '#FDF7E6', 
+        borderColor: '#D3B0E0' 
+    },
+    { 
+        id: '8', 
+        name: 'Rice', 
+        image: require('../../assets/rice.png'), 
+        bgColor: '#E6F2F5', 
+        borderColor: '#53B175' 
+    },
+  ];
+
+  const renderCategoryItem = ({ item }) => {
+    // Xử lý nguồn ảnh linh hoạt (Local require hoặc URL string)
+    const imageSource = typeof item.image === 'string' ? { uri: item.image } : item.image;
+
+    return (
+      <TouchableOpacity
+        style={[
+          styles.categoryCard,
+          { backgroundColor: item.bgColor, borderColor: item.borderColor },
+        ]}
+        activeOpacity={0.8}
+        onPress={() => item.id === 'beverages' && router.push('/(screens)/beverages')}
+      >
+        <Image 
+          source={imageSource} 
+          style={styles.categoryImage} 
+          resizeMode="contain" 
+        />
+        <Text style={styles.categoryName}>{item.name}</Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
+      {/* Tiêu đề trang */}
       <Text style={styles.headerTitle}>Find Products</Text>
-      
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color={Colors.gray} />
-        <TextInput placeholder="Search Store" style={styles.searchInput} />
+
+      {/* Thanh tìm kiếm */}
+      <View style={styles.searchBar}>
+        <Ionicons name="search" size={20} color="#7C7C7C" />
+        <TextInput
+          placeholder="Search Store"
+          placeholderTextColor="#7C7C7C"
+          style={styles.searchInput}
+          // Xóa gạch chân mặc định trên Android
+          underlineColorAndroid="transparent"
+          // Tắt tự động viết hoa/sửa lỗi để trải nghiệm search tốt hơn
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
       </View>
 
+      {/* Danh sách sản phẩm dạng lưới */}
       <FlatList
         data={categories}
+        renderItem={renderCategoryItem}
+        keyExtractor={(item) => item.id}
         numColumns={2}
-        keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
-        columnWrapperStyle={styles.row}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={[styles.card, { backgroundColor: item.bg, borderColor: item.color }]}>
-            {/* Thêm thẻ Image ở đây nếu có ảnh thật */}
-            <Text style={[styles.cardText, { color: Colors.text }]}>{item.name}</Text>
-          </TouchableOpacity>
-        )}
+        contentContainerStyle={styles.gridContent}
+        columnWrapperStyle={styles.gridColumns}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 20, paddingTop: 50 },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', alignSelf: 'center', marginBottom: 20 },
-  searchContainer: { flexDirection: 'row', backgroundColor: '#F2F3F2', borderRadius: 15, padding: 15, alignItems: 'center', marginBottom: 20 },
-  searchInput: { marginLeft: 10, flex: 1, fontSize: 16 },
-  row: { justifyContent: 'space-between', marginBottom: 15 },
-  card: { flex: 1, height: 180, marginHorizontal: 5, borderRadius: 18, borderWidth: 1, justifyContent: 'center', alignItems: 'center', padding: 15 },
-  cardText: { fontSize: 16, fontWeight: 'bold', textAlign: 'center', marginTop: 20 }
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    // Đảm bảo không bị dính vào tai thỏ trên iOS
+    paddingTop: Platform.OS === 'android' ? 40 : 10,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#181725',
+    textAlign: 'center',
+    marginVertical: 20,
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F2F3F2',
+    borderRadius: 15,
+    paddingHorizontal: 15,
+    height: 50,
+    marginHorizontal: 20,
+    marginBottom: 20,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    marginLeft: 10,
+    color: '#181725',
+    // XÓA KHUNG ĐEN TRÊN WEB/CHROME
+    ...Platform.select({
+      web: {
+        outlineStyle: 'none',
+      },
+    }),
+  },
+  gridContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+  },
+  gridColumns: {
+    justifyContent: 'space-between',
+  },
+  categoryCard: {
+    width: '47.5%', // Chia 2 cột đều nhau
+    height: 190,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 15,
+    marginBottom: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryImage: {
+    width: '80%',
+    height: 80,
+    marginBottom: 15,
+  },
+  categoryName: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#181725',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
 });
