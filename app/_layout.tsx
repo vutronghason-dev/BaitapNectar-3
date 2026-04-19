@@ -14,32 +14,16 @@ export default function RootLayout() {
         isWebMobileView && styles.webConstraints
       ]}>
         <Stack screenOptions={{ headerShown: false }}>
-          {/* Màn hình khởi đầu */}
+          {/* 1. Màn hình khởi đầu */}
           <Stack.Screen name="index" />
           
-          {/* Liệt kê chi tiết các màn hình trong nhóm (auth) để tránh lỗi Route */}
-          <Stack.Screen name="(auth)/onboarding" />
-          <Stack.Screen name="(auth)/sign-in" />
-          <Stack.Screen name="(auth)/number" />
-          <Stack.Screen name="(auth)/verification" />
-          <Stack.Screen name="(auth)/select-location" />
-          <Stack.Screen name="(auth)/login" />
-          <Stack.Screen name="(auth)/sign-up" />
+          {/* 2. Khai báo các Nhóm chính (Groups) */}
+          {/* Thay vì liệt kê từng file, chỉ cần khai báo tên thư mục nhóm */}
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(screens)" options={{ headerShown: false }} />
           
-          {/* Khai báo nhóm (tabs) */}
-          <Stack.Screen name="(tabs)/index" />
-          <Stack.Screen name="(tabs)/explore" />
-          <Stack.Screen name="(tabs)/cart" />
-          <Stack.Screen name="(tabs)/favorites" />
-          <Stack.Screen name="(tabs)/account" />
-          
-          {/* Nhóm màn hình Phụ trong (screens) */}
-          <Stack.Screen name="(screens)/product-detail" />
-          <Stack.Screen name="(screens)/beverages" />
-          <Stack.Screen name="(screens)/filters" />
-          <Stack.Screen name="(screens)/search-result" />
-          
-          {/* Các màn hình Modal cấu hình đặc biệt */}
+          {/* 3. Các màn hình Modal đặc biệt (vẫn giữ lại vì cần options riêng) */}
           <Stack.Screen 
             name="(screens)/checkout" 
             options={{ presentation: 'transparentModal', animation: 'slide_from_bottom' }} 

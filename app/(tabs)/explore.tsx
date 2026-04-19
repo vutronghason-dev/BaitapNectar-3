@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   FlatList,
   Image,
@@ -13,11 +13,33 @@ import {
   View,
 } from 'react-native';
 
+// 1. Định nghĩa kiểu dữ liệu cho một Danh mục (Category)
+interface Category {
+  id: string;
+  name: string;
+  image: any; // any dùng cho cả require() và {uri: string}
+  bgColor: string;
+  borderColor: string;
+}
+
 export default function ExploreScreen() {
   const router = useRouter();
+  
+  // 2. Định nghĩa kiểu dữ liệu cho state tìm kiếm
+  const [query, setQuery] = useState<string>('');
 
-  // Dữ liệu danh mục sử dụng hình ảnh từ thư mục assets
-  const categories = [
+  const handleSearch = () => {
+    if (query.trim().length > 0) {
+      // Ép kiểu pathname nếu cần hoặc sử dụng string đơn giản
+      router.push({
+        pathname: '/(screens)/search-result' as any,
+        params: { q: query.trim() }
+      });
+    }
+  };
+
+  // 3. Khai báo mảng categories với kiểu Category[]
+  const categories: Category[] = [
     { 
         id: '1', 
         name: 'Fresh Fruits & Vegetable', 
@@ -76,8 +98,8 @@ export default function ExploreScreen() {
     },
   ];
 
-  const renderCategoryItem = ({ item }) => {
-    // Xử lý nguồn ảnh linh hoạt (Local require hoặc URL string)
+  // 4. Khai báo kiểu dữ liệu cho renderItem
+  const renderCategoryItem = ({ item }: { item: Category }) => {
     const imageSource = typeof item.image === 'string' ? { uri: item.image } : item.image;
 
     return (
@@ -87,7 +109,7 @@ export default function ExploreScreen() {
           { backgroundColor: item.bgColor, borderColor: item.borderColor },
         ]}
         activeOpacity={0.8}
-        onPress={() => item.id === 'beverages' && router.push('/(screens)/beverages')}
+        onPress={() => item.id === 'beverages' && router.push('/(screens)/beverages' as any)}
       >
         <Image 
           source={imageSource} 
@@ -101,25 +123,28 @@ export default function ExploreScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Tiêu đề trang */}
       <Text style={styles.headerTitle}>Find Products</Text>
 
-      {/* Thanh tìm kiếm */}
       <View style={styles.searchBar}>
         <Ionicons name="search" size={20} color="#7C7C7C" />
         <TextInput
+          value={query}
+          onChangeText={setQuery}
+          onSubmitEditing={handleSearch}
+          returnKeyType="search"
           placeholder="Search Store"
           placeholderTextColor="#7C7C7C"
           style={styles.searchInput}
-          // Xóa gạch chân mặc định trên Android
-          underlineColorAndroid="transparent"
-          // Tắt tự động viết hoa/sửa lỗi để trải nghiệm search tốt hơn
           autoCapitalize="none"
           autoCorrect={false}
         />
+        {query !== '' && (
+          <TouchableOpacity onPress={() => setQuery('')}>
+            <Ionicons name="close-circle" size={20} color="#7C7C7C" />
+          </TouchableOpacity>
+        )}
       </View>
 
-      {/* Danh sách sản phẩm dạng lưới */}
       <FlatList
         data={categories}
         renderItem={renderCategoryItem}
@@ -137,7 +162,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    // Đảm bảo không bị dính vào tai thỏ trên iOS
     paddingTop: Platform.OS === 'android' ? 40 : 10,
   },
   headerTitle: {
@@ -162,22 +186,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginLeft: 10,
     color: '#181725',
-    // XÓA KHUNG ĐEN TRÊN WEB/CHROME
     ...Platform.select({
       web: {
-        outlineStyle: 'none',
+        outlineStyle: 'none' as any,
       },
     }),
   },
   gridContent: {
     paddingHorizontal: 20,
-    paddingBottom: 30,
+    paddingBottom: 110,
   },
   gridColumns: {
     justifyContent: 'space-between',
   },
   categoryCard: {
-    width: '47.5%', // Chia 2 cột đều nhau
+    width: '47.5%', 
     height: 190,
     borderRadius: 18,
     borderWidth: 1,
